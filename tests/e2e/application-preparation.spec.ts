@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("synthetic citizen journey prepares a local draft but never claims government submission", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

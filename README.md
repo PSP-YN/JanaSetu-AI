@@ -112,6 +112,15 @@ MIT. No government affiliation or endorsement is implied.
 The regional landing-page header and browser voice-error handling were hardened on 13 November 2026. See [the implementation note](docs/localized-landing-and-voice-fix-2026-11-13.md) for the root cause, verification coverage and the remaining browser speech-service limitation.
 
 
+## Encrypted local workspace
+
+- On first use, create a workspace passphrase of at least 12 characters (16+ recommended). The passphrase is never stored or sent to JanaSetu; keep it safe because it cannot be recovered.
+- Citizen profile, language, assessments, application drafts, reminders, document metadata and local document binaries are stored in AES-256-GCM encrypted IndexedDB records. PBKDF2-SHA-256 with 600,000 iterations derives the non-extractable key. A fresh 96-bit nonce is used for each encrypted record write.
+- The workspace locks when the page is reloaded. Use the **Lock** control before leaving a shared device. Clearing browser site data permanently deletes the encrypted workspace.
+- Existing plaintext localStorage records and old local document records are migrated only after encrypted copies are read back and verified. If migration verification fails, the old records are preserved.
+- This is at-rest encryption, not protection from malicious same-origin JavaScript/XSS or malware while the workspace is unlocked. Do not use real Aadhaar, bank credentials or other highly sensitive identity data in this prototype.
+- The optional profile-only browser-extension transfer is a separate plaintext JSON file; delete it after importing it into the encrypted extension vault.
+
 ## On-device voice intake and portal autofill
 
 - Voice intake offers both a browser speech-service mode and an optional local multilingual Whisper mode. Local mode records in the browser, transcribes in a dedicated worker using WebGPU when an adapter is available and WebAssembly otherwise, and keeps the recording on-device. The first run downloads and caches the quantized model files; the transcript remains a citizen-reviewed draft.

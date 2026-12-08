@@ -6,10 +6,10 @@ The current application is a Next.js App Router application with a small server-
 
 ```text
 Browser workspace
-  ├─ Citizen profile (localStorage)
+  ├─ Encrypted workspace envelope (IndexedDB; AES-256-GCM)
+  ├─ Encrypted document binaries + metadata (IndexedDB; AES-256-GCM)
   ├─ Scheme discovery and results
-  ├─ Document metadata register (localStorage; no binary upload)
-  ├─ Application drafts and reminders (localStorage)
+  ├─ Application drafts, assessments and reminders (inside encrypted envelope)
   └─ Language selector
         |
         v
@@ -91,10 +91,10 @@ Official department portals / authorised APIs (where available)
 - Accessibility, assisted workflows and robust low-bandwidth/mobile experience.
 - Security testing, privacy impact assessment, legal review and incident response.
 
-## Request and data boundary\n\nThe browser stores the profile, document metadata, assessments, drafts and reminders in localStorage. When a citizen runs an assessment or prepares a draft, the relevant profile fields are sent over HTTPS to the JanaSetu Next.js route handlers for processing. These handlers do not intentionally write citizen profiles or drafts to a database. The project has no authentication, cross-device storage or production retention/deletion workflow. The browser SpeechRecognition API, when used, may process audio through the browser vendor's speech service; its data handling is controlled by that provider. Use synthetic demo details and do not enter Aadhaar, bank-account numbers or other sensitive identifiers.\n\n## Current limitations
+## Request and data boundary\n\nThe browser stores the profile, document metadata, assessments, drafts, reminders and local document binaries in an application-layer encrypted IndexedDB vault. AES-256-GCM protects workspace data and document contents; PBKDF2-SHA-256 (600,000 iterations) derives a non-extractable key from a citizen-controlled passphrase that remains only in page memory while unlocked. The passphrase is never persisted. Legacy localStorage and plaintext document records are migrated only after encrypted read-back verification. Reloading the page requires the passphrase again. When a citizen runs an assessment or prepares a draft, the relevant profile fields are processed in browser-side code; the main UI does not send them to the corresponding JanaSetu API routes. Separate API routes remain callable and receive request bodies if another client calls them. The project has no enabled cross-device workspace sync or production retention/deletion workflow. The browser SpeechRecognition API, when used, may process audio through the browser vendor's speech service; its data handling is controlled by that provider. The optional profile-only extension transfer is a plaintext JSON file and must be deleted after import. Use synthetic demo details and do not enter Aadhaar, bank-account numbers or other sensitive identifiers.\n\n## Current limitations
 
 - No user accounts or cross-device sync.
-- No production database; user state lives in browser localStorage.
+- No production database; user state lives in a passphrase-protected encrypted IndexedDB workspace on the current device. The separate profile-only extension transfer remains plaintext JSON until the citizen deletes it.
 - File binaries are not uploaded or parsed.
 - No external LLM inference or server-side speech-to-text/text-to-speech. Optional browser SpeechRecognition is used where the browser supports it.
 - No live myScheme, UMANG, DigiLocker or department API integration.

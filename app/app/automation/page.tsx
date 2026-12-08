@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { buildFormAssistantBackup } from "@/lib/form-assistant-backup";
+import { getUnlockedWorkspace, unlockLocalWorkspace, hasLocalWorkspaceVault, requestWorkspacePassphrase } from "@/lib/encrypted-local-workspace";
 import type { LanguageCode } from "@/lib/catalog";
 
 type Scheme={id:string;slug:string;name:string;category:string;current_version_id:string|null};
@@ -67,9 +68,15 @@ export default function AutomationCenterPage(){
     const requestedSlug=planSlug;
     setPlanBusy(true);setError("");setPlanResult(null);
     try{
-      const raw=localStorage.getItem("janSetu.profile.v1");
-      if(!raw)throw new Error("Complete your citizen profile first in My profile.");
-      const profile=JSON.parse(raw);
+      let workspace: Record<string, any>;
+      try { workspace = getUnlockedWorkspace() as Record<string, any>; }
+      catch {
+        const password = await requestWorkspacePassphrase(await hasLocalWorkspaceVault());
+        if (password === null) throw new Error("Workspace unlock was cancelled.");
+        workspace = await unlockLocalWorkspace(password) as Record<string, any>;
+      }
+      const profile=workspace.profile;
+      if(!profile)throw new Error("Complete your citizen profile first in My profile.");
       const {aadhaarNumber: _localOnlyAadhaar, ...profileForPlanner}=profile;
       const response=await fetch("/api/automation/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scheme_slug:requestedSlug,profile:profileForPlanner})});
       const data=await response.json().catch(()=>({}));
@@ -78,17 +85,18 @@ export default function AutomationCenterPage(){
     }catch(e){if(requestId===planRequestId.current)setError(e instanceof Error?e.message:"Could not generate an automation plan.");}
     finally{if(requestId===planRequestId.current)setPlanBusy(false);}
   };
-  const downloadFormAssistantProfile=()=>{
+  const downloadFormAssistantProfile=async()=>{
     try{
-      const rawProfile=localStorage.getItem("janSetu.profile.v1");
-      if(!rawProfile){
-        setProfileExportStatus("Complete My profile first. Opening the profile editor…");
-        window.location.assign("/app?tab=profile");
-        return;
+      let workspace: Record<string, any>;
+      try { workspace = getUnlockedWorkspace() as Record<string, any>; }
+      catch {
+        const password = await requestWorkspacePassphrase(await hasLocalWorkspaceVault());
+        if (password === null) throw new Error("Workspace unlock was cancelled.");
+        workspace = await unlockLocalWorkspace(password) as Record<string, any>;
       }
-      const profile=JSON.parse(rawProfile);
-      const rawLanguage=localStorage.getItem("janSetu.language.v1");
-      const language=(rawLanguage?JSON.parse(rawLanguage):"en") as LanguageCode;
+      const profile=workspace.profile;
+      if(!profile){ setProfileExportStatus("Complete My profile first. Opening the profile editor…"); window.location.assign("/app?tab=profile"); return; }
+      const language=(workspace.language||"en") as LanguageCode;
       if(!window.confirm("This creates a plaintext JSON file containing your profile details for import into the browser extension. It is not encrypted. Keep it private and delete it after import. Continue?"))return;
       const backup=buildFormAssistantBackup(profile,language);
       const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});

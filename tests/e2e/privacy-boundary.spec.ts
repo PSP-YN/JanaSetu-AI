@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("citizen workspace clearly discloses browser-local prototype boundaries", async ({ page }) => {
   const unexpectedPosts: string[] = [];

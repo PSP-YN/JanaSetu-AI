@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("public landing page directs visitors to the citizen workspace and discloses independent status", async ({ page }) => {
   await page.goto("/");

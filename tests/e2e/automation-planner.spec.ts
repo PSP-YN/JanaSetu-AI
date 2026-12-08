@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("automation planner locks scheme selection while a request is pending and labels discovery hints unverified", async ({ page }) => {
   let planCalls = 0;

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("a public visitor can prepare a local checklist from a source-indexed scheme without an eligibility claim", async ({ page }) => {
   await page.addInitScript(() => {
