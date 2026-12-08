@@ -112,9 +112,19 @@ MIT. No government affiliation or endorsement is implied.
 The regional landing-page header and browser voice-error handling were hardened on 13 November 2026. See [the implementation note](docs/localized-landing-and-voice-fix-2026-11-13.md) for the root cause, verification coverage and the remaining browser speech-service limitation.
 
 
+## Encrypted local workspace
+
+- On first use, create a workspace passphrase of at least 12 characters (16+ recommended). The passphrase is never stored or sent to JanaSetu; keep it safe because it cannot be recovered.
+- Citizen profile, language, assessments, application drafts, reminders, document metadata and local document binaries are stored in AES-256-GCM encrypted IndexedDB records. PBKDF2-SHA-256 with 600,000 iterations derives the non-extractable key. A fresh 96-bit nonce is used for each encrypted record write.
+- The workspace locks when the page is reloaded. Use the **Lock** control before leaving a shared device. Clearing browser site data permanently deletes the encrypted workspace.
+- Existing plaintext localStorage records and old local document records are migrated only after encrypted copies are read back and verified. If migration verification fails, the old records are preserved.
+- This is at-rest encryption, not protection from malicious same-origin JavaScript/XSS or malware while the workspace is unlocked. Do not use real Aadhaar, bank credentials or other highly sensitive identity data in this prototype.
+- The optional profile-only browser-extension transfer is a separate plaintext JSON file; delete it after importing it into the encrypted extension vault.
+
 ## On-device voice intake and portal autofill
 
 - Voice intake offers both a browser speech-service mode and an optional local multilingual Whisper mode. Local mode records in the browser, transcribes in a dedicated worker using WebGPU when an adapter is available and WebAssembly otherwise, and keeps the recording on-device. The first run downloads and caches the quantized model files; the transcript remains a citizen-reviewed draft.
-- Start browser autofill from Workspace > Applications & automation > Start portal autofill in four steps. Complete the profile, download the profile-only JSON after the plaintext warning, download the extension ZIP from the automation page, extract it, and load the extracted folder as an unpacked extension in Brave/Chrome, open a citizen-verified government portal, import the JSON, preview fields, and approve only the values you want filled.
+- Start browser autofill from Workspace > Applications & automation > Start portal autofill in four steps. Complete the profile, download the profile-only JSON after the plaintext warning, download the extension ZIP from the automation page, extract it, and load the extracted folder as an unpacked extension in Brave/Chrome, open a citizen-verified government portal, import the JSON using a new vault passphrase, let the extension encrypt it before storage, unlock it for that popup session, preview fields, and approve only the values you want filled. The JSON transfer file remains plaintext; delete it after import.
+- The extension stores imported profiles as PBKDF2-SHA-256 (600,000 iterations) + AES-256-GCM encrypted envelopes; it never persists the passphrase, and closing the popup locks the in-memory profile. The profile-only JSON transfer file is plaintext until the citizen deletes it.
 - The extension is generic visible-field assistance, not a government integration. For the exact Karnataka SSP page only, it can fill a one-session value typed in the extension popup into an explicitly labelled Aadhaar-number field after individual approval; the value is never stored in the profile/export/extension storage and is not identity verification. It never clicks Proceed, Verify, Next, Apply, Save or Submit or performs OTP, CAPTCHA, e-KYC, document upload or final submission.
 - See docs/voice-and-autofill-quickstart-2026-11-13.md for setup, privacy and verification details.

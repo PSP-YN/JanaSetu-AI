@@ -1510,3 +1510,36 @@ button:disabled,
   .localized-faq { grid-template-columns: minmax(0, 1fr); }
   .localized-disclaimer { margin-left: 12px; margin-right: 12px; padding: 15px; }
 }
+
+.workspace-vault-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(18, 20, 19, .72);
+  backdrop-filter: blur(8px);
+}
+.workspace-vault-dialog {
+  width: min(100%, 480px);
+  padding: clamp(22px, 5vw, 34px);
+  border: 1px solid var(--line, #ded8ce);
+  border-radius: 22px;
+  background: var(--surface, #fffdf9);
+  color: var(--ink, #25231f);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, .24);
+}
+.workspace-vault-dialog h2 { margin: 12px 0 8px; font-size: clamp(1.45rem, 4vw, 1.9rem); letter-spacing: -.035em; }
+.workspace-vault-dialog > p { margin: 0 0 22px; color: var(--muted, #66615a); line-height: 1.6; }
+.workspace-vault-dialog form { display: grid; gap: 10px; }
+.workspace-vault-dialog label { font-size: .88rem; font-weight: 650; }
+.workspace-vault-dialog input { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid var(--line, #ded8ce); border-radius: 10px; background: var(--surface, #fffdf9); color: inherit; font: inherit; }
+.workspace-vault-dialog input:focus-visible { outline: 3px solid rgba(178, 89, 22, .24); border-color: #b25916; }
+.workspace-vault-error { margin: 2px 0; color: #a52d24; font-size: .88rem; }
+.workspace-vault-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+@media (max-width: 480px) { .workspace-vault-overlay { padding: 12px; } .workspace-vault-actions > button { flex: 1; } }
+.workspace-vault-dialog > .eyebrow { color: #68411f; }
+.content-area .field-hint { color: #5b5147; }
+.pmkisan-page .eyebrow { color: #68411f; }
+.content-area .panel > .eyebrow { color: #68411f; }

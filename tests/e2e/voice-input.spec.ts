@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("voice input explains browser speech-service failures instead of showing an opaque error", async ({ page }) => {
   await page.addInitScript(() => {

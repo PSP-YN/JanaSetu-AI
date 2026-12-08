@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { fillWithCitizenApproval } from "./extension-approval";
 
 test("extension does not mistake a login username field for a citizen name field", async ({ page }) => {

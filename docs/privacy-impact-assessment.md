@@ -2,7 +2,7 @@
 
 **Status: DRAFT FOR QUALIFIED REVIEW. Not a legal opinion, DPIA approval or compliance certification.**  
 **Scope:** JanaSetu web prototype, browser storage, JSON backup/restore, callable API routes, browser speech recognition, open-data proxy and optional browser extension.  
-**Implementation review date:** 4 November 2026. Re-check against the exact deployed commit before relying on this inventory.
+**Implementation review date:** 25 November 2026. Re-check against the exact deployed commit before relying on this inventory.
 
 ## 1. Product purpose and boundaries
 
@@ -14,14 +14,14 @@ Important distinction: the current main web interface performs benefit screening
 
 | Data | Entry/source | Processing/storage | External recipient | Control / retention decision |
 |---|---|---|---|---|
-| Citizen profile (name, age, gender, state, district, residence, income, occupation and scheme answers) | User-entered or locally imported | Main UI: browser memory and localStorage; screening/draft logic runs in the browser. Separate API routes accept profile bodies if called by another client. | Main UI screening/draft: no profile payload sent to JanaSetu API routes. API callers: application host receives request body; provider log handling must be verified. | Minimize fields; user clear/export controls; test network traffic; verify hosting logs and retention before launch. |
+| Citizen profile (name, age, gender, state, district, residence, income, occupation and scheme answers) | User-entered or locally imported | Main UI: browser memory and AES-256-GCM encrypted IndexedDB; a PBKDF2-SHA-256 (600,000 iteration) key is held only in page memory while unlocked. Separate API routes accept profile bodies if called by another client. | Main UI screening/draft: no profile payload sent to JanaSetu API routes. API callers: application host receives request body; provider log handling must be verified. | Minimize fields; user clear/export controls; test network traffic; verify hosting logs and retention before launch. |
 | Free-text intake description | User typed or dictated | Main UI: deterministic `parseCitizenMessage` runs in browser. Separate `/api/intake/parse` route accepts text if called by another client. | Main UI text extraction: no text payload sent to JanaSetu API route. API callers: application host receives submitted text. Browser speech provider may receive audio. | Keep the 4,000-character server-route limit; do not log request bodies; disclose speech-provider processing. |
-| Draft application fields | Profile-derived | Main UI: `createDraftRecord` runs in browser and draft is kept in local state/localStorage. Separate `/api/applications/draft` route accepts a profile if called. | Main UI: no draft/profile request sent to JanaSetu API route. API callers: application host receives submitted profile. | Never submit to government portals automatically; clear drafts on user request. |
-| Document metadata/reference | User-entered filename/type/size/date | Browser localStorage | None intended | Do not upload document bytes; warn against sensitive filenames. |
-| JSON backup | User export/import | User-controlled local file; extension local storage after explicit import | None intended by the export/import flow | Warn that backups are not encrypted by JanaSetu; user controls file storage/deletion. |
+| Draft application fields | Profile-derived | Main UI: `createDraftRecord` runs in browser and draft is kept in local state and the encrypted IndexedDB workspace. Separate `/api/applications/draft` route accepts a profile if called. | Main UI: no draft/profile request sent to JanaSetu API route. API callers: application host receives submitted profile. | Never submit to government portals automatically; clear drafts on user request. |
+| Document metadata/reference and local binary | User-selected filename/type/size/date and local file | Metadata is inside the encrypted workspace envelope; document name/type and bytes are encrypted together in a separate IndexedDB record. | None intended; local document bytes are not sent to the JanaSetu server by this feature. | Warn against sensitive identity documents; file contents are not malware-scanned in this local prototype. |
+| JSON backup / extension transfer | User export/import | Profile-only JSON transfer remains plaintext in a user-controlled file. The main workspace vault and local document binaries are encrypted at rest in IndexedDB. On import, extension profile is encrypted at rest using PBKDF2-SHA-256 (600,000 iterations) and AES-256-GCM; passphrase/key are not persisted and the decrypted profile exists only in popup memory. | None intended by the export/import flow | Warn that transfer JSON is plaintext and must be deleted after import; passphrase cannot be recovered. Verify encrypted read-back before deleting any legacy plaintext profile. |
 | Scheme search query | Search input | Browser calls JanaSetu open-data route; server searches the bundled SmartDuke snapshot locally. | JanaSetu host receives the search query; the current search implementation does not forward query text to Hugging Face. The source-health monitor separately checks publisher metadata and endpoint availability. | Limit query to 120 characters; tell users not to enter personal data in search. |
 | Source health metadata | Health-route request | Server-side health route | Hugging Face dataset metadata and datasets-server search/rows health endpoints | Fixed generic health-check query and dataset identifier only; no citizen profile or user search term. |
-| Browser extension profile | User-selected backup | Extension stores imported profile in `chrome.storage.local`; selected values are sent to the active tab after explicit Fill action. | Active website receives selected mapped values and dispatched input/change events; the extension does not intentionally submit forms, but portal scripts may react to field changes. | Restrict supported origins; never fill credentials, identity numbers, OTP/CAPTCHA, bank details or files; review every field. |
+| Browser extension profile | User-selected profile-only JSON transfer | Extension stores only an authenticated AES-256-GCM envelope in `chrome.storage.local`; PBKDF2-SHA-256 (600,000 iterations) derives the key from a citizen passphrase. Passphrase/key are not persisted; plaintext profile exists only in the open popup session. | Active website receives selected mapped values and dispatched input/change events; the extension does not intentionally submit forms, but portal scripts may react to field changes. | Restrict supported origins; preserve explicit per-session unlock and user action; test wrong-password/tamper/migration failure; never fill credentials, identity numbers, OTP/CAPTCHA, bank details or files; review every field. |
 | Website request metadata | Browser page/API requests | Hosting/CDN/network infrastructure | Hosting and infrastructure providers | Actual provider logs, retention, region and access must be reviewed; this repository cannot prove provider-side deletion. |
 
 ## 3. Data minimization and necessity
@@ -37,7 +37,8 @@ Potential harms include exposure on shared devices, browser-profile compromise, 
 
 ## 5. Controls to verify
 
-- Browser storage inventory and clear/export behaviour.
+- Browser storage inventory and clear/export behaviour. The web application's own local profile/drafts remain browser-local and are not covered by the extension's encryption; verify their storage protection separately.
+- Extension vault evidence: AES-GCM integrity, fresh salt/nonce, PBKDF2 work factor, passphrase non-persistence, popup-session lock, legacy migration read-back and rollback behavior. The plaintext JSON transfer file remains a separate exposure until deleted by the citizen.
 - Network capture for every user journey to prove exactly which fields leave the browser; verify the main UI does not send profile/text bodies to screening, intake or draft routes.
 - Test callable API routes separately; confirm request bodies are not logged and provider retention is documented.
 - Hosting, CDN and observability log configuration; ensure request bodies and query strings do not contain citizen data. Verify that user search terms are processed against the bundled snapshot and are not forwarded to Hugging Face; the source-health route sends only its fixed health-check query and dataset identifier.
@@ -49,7 +50,7 @@ Potential harms include exposure on shared devices, browser-profile compromise, 
 
 ## 6. Retention and deletion — decisions required
 
-The current app's localStorage data persists until the user deletes it or clears browser site data. Exported backups are controlled by the user and may remain in downloads, cloud backup or shared storage. The product owner and counsel must define retention periods for hosting logs, security logs and support records. Confirm that no deployment platform or analytics provider retains request data beyond the disclosed purpose. Document deletion limitations before launch.
+The current app's encrypted IndexedDB data persists until the user deletes it or clears browser site data. The passphrase is not stored and cannot be recovered. Exported backups and the separate plaintext profile-only extension transfer are controlled by the user and may remain in downloads, cloud backup or shared storage. The product owner and counsel must define retention periods for hosting logs, security logs and support records. Confirm that no deployment platform or analytics provider retains request data beyond the disclosed purpose. Document deletion limitations before launch.
 
 ## 7. Legal questions for qualified Indian counsel
 
@@ -120,3 +121,8 @@ This addendum supersedes any earlier assumption that the project has no server-s
 ### Approval record — unchanged and intentionally blank
 
 No counsel, privacy officer or independent security assessor has signed this addendum. Do not represent the product as DPDP-compliant or production-approved on the basis of implementation changes alone.
+
+
+## 2026-11-25 local workspace encryption update
+
+The main browser workspace now stores its structured profile, language, assessments, draft applications, reminders and document metadata as an AES-256-GCM encrypted IndexedDB envelope. A PBKDF2-SHA-256 key (600,000 iterations) is derived from a citizen-controlled passphrase and retained only as a non-extractable CryptoKey in page memory while unlocked. Each workspace write uses a fresh 96-bit nonce. Local document binaries are encrypted separately with AES-GCM and per-document additional authenticated data. Legacy localStorage records and the prior plaintext document store are removed only after the encrypted workspace record has been read back and authenticated; legacy document metadata and bytes are encrypted together, and old document files are retained until every encrypted copy has been decrypted and checked against its original name, type and byte length. The app locks on page reload and requires the passphrase again. The optional profile-only extension export remains plaintext and is explicitly disclosed. This is application-layer at-rest encryption, not protection against malicious same-origin JavaScript/XSS while the workspace is unlocked, compromised browser extensions, malware, or a compromised device.

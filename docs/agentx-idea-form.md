@@ -40,7 +40,7 @@ Citizens across all Indian States and Union Territories, including farmers, wome
 Designed for all 28 States and 8 Union Territories. Interface languages in the prototype: English, Hindi, Kannada, Tamil, Telugu and Malayalam. The catalogue currently contains four curated Central Government scheme references only; state-specific schemes will be added after their official rules and current implementation details are verified.
 
 ## Safety and trust
-- The prototype asks for no Aadhaar number or bank-account number. Profiles and drafts persist in browser localStorage; relevant profile fields are sent to JanaSetu server routes when screening or preparing a draft and are not intentionally persisted server-side.
+- The prototype asks for no Aadhaar number or bank-account number. Profiles, drafts, assessments, reminders, document metadata and local document binaries persist in an AES-256-GCM encrypted IndexedDB workspace. The passphrase-derived key is held only in page memory while unlocked. Main-screen screening and draft preparation run in browser-side code; separate API routes receive profile bodies only if explicitly called by another client. The profile-only browser-extension transfer is a plaintext JSON file and must be deleted after import.
 - User-entered screening answers are not treated as authenticated government records.
 - Each record links to an official source and identifies the rule period or verification caveat.
 - Unknown or unverified evidence prevents a positive eligibility conclusion.

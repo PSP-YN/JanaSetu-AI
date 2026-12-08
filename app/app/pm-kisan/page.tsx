@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { getUnlockedWorkspace, hasLocalWorkspaceVault, isLocalWorkspaceUnlocked, saveLocalWorkspace, unlockLocalWorkspace, requestWorkspacePassphrase } from "@/lib/encrypted-local-workspace";
 
 const documents = [
   { id: "land", title: "Land ownership record", status: "State verification evidence", description: "RTC / Pahani / Record of Rights or the equivalent land record for your State. Keep the latest available copy ready; the exact record depends on State verification.", accept: ".pdf,.jpg,.jpeg,.png", upload: "Keep ready — upload only if the official portal or State authority requests it." },
@@ -26,8 +27,23 @@ export default function PMKisanPreparationPage() {
   const [files, setFiles] = useState<Record<string, string>>({});
   const [ready, setReady] = useState<string[]>([]);
   const count = useMemo(() => ready.length, [ready]);
-  useEffect(() => { try { const saved = JSON.parse(localStorage.getItem("janasetu.pm-kisan.ready.v1") || "[]"); if (Array.isArray(saved)) setReady(saved.filter((id): id is string => documents.some(doc => doc.id === id))); } catch {} }, []);
-  useEffect(() => { try { localStorage.setItem("janasetu.pm-kisan.ready.v1", JSON.stringify(ready)); } catch {} }, [ready]);
+  const [workspaceReady, setWorkspaceReady] = useState(false);
+  const [storageError, setStorageError] = useState("");
+  useEffect(() => { let cancelled = false; void (async () => { try {
+    let data: Record<string, any>;
+    if (isLocalWorkspaceUnlocked()) data = getUnlockedWorkspace() as Record<string, any>;
+    else {
+      const exists = await hasLocalWorkspaceVault();
+      const password = await requestWorkspacePassphrase(exists);
+      if (password === null) throw new Error("Workspace unlock was cancelled.");
+      data = await unlockLocalWorkspace(password) as Record<string, any>;
+    }
+    if (cancelled) return;
+    const saved = Array.isArray(data.pmKisanReady) ? data.pmKisanReady : [];
+    setReady(saved.filter((id): id is string => typeof id === "string" && documents.some(doc => doc.id === id)));
+    setWorkspaceReady(true);
+  } catch (error) { if (!cancelled) setStorageError(error instanceof Error ? error.message : "Workspace storage unavailable."); } })(); return () => { cancelled = true; }; }, []);
+  useEffect(() => { if (!workspaceReady) return; try { const data = getUnlockedWorkspace() as Record<string, unknown>; void saveLocalWorkspace({ ...data, pmKisanReady: ready }); } catch (error) { setStorageError(error instanceof Error ? error.message : "Could not save checklist."); } }, [ready, workspaceReady]);
   function choose(id: string, file?: File) {
     if (!file) return;
     setFiles(previous => ({ ...previous, [id]: file.name }));
@@ -35,6 +51,7 @@ export default function PMKisanPreparationPage() {
   function toggle(id: string) {
     setReady(previous => previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]);
   }
+  if (!workspaceReady) return <main className="pmkisan-page"><section className="pmkisan-alert"><strong>Encrypted workspace locked</strong><p>{storageError || "Unlock the local workspace to access your saved preparation checklist."}</p><button type="button" onClick={() => window.location.reload()}>Unlock workspace</button></section></main>;
   return <main className="pmkisan-page">
     <header className="pmkisan-top"><Link href="/app/automation">← Applications & automation</Link><span>PM-KISAN · GUIDED PREPARATION</span></header>
     <section className="pmkisan-hero">

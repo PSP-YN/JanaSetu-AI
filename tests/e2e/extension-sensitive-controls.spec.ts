@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { fillWithCitizenApproval } from "./extension-approval";
 
 test("extension leaves account-holder names and file inputs untouched", async ({ page }) => {
