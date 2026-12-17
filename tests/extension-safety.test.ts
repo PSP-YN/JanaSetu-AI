@@ -5,16 +5,15 @@ import { readFileSync } from "node:fs";
 const extension = readFileSync(new URL("../extension/popup.js", import.meta.url), "utf8");
 const popupHtml = readFileSync(new URL("../extension/popup.html", import.meta.url), "utf8");
 
-test("form assistant requires per-session citizen verification of an HTTPS government portal address", () => {
-  assert.ok(extension.includes("getCitizenConfirmedPortalTab"));
-  assert.ok(extension.includes('host.endsWith(".gov.in")'));
-  assert.ok(extension.includes('host.endsWith(".nic.in")'));
-  assert.ok(extension.includes('portalUrl.protocol!=="https:"'));
-  assert.ok(extension.includes("verifyPortalCheckbox.checked"));
-  assert.ok(extension.includes("tab.url!==pendingUrl"));
-  assert.doesNotMatch(extension, /PORTAL_ROUTE_POLICIES/);
-  assert.match(popupHtml, /id="verify-portal"/);
-  assert.match(popupHtml, /id="active-site"/);
+test("form assistant requires an exact independently authorized portal route, not a government-domain suffix", () => {
+  assert.match(extension, /PORTAL_ROUTE_POLICIES/);
+  assert.match(extension, /route\.origin===portalUrl\.origin&&route\.path===portalUrl\.pathname/);
+  assert.match(extension, /accessStatus==="approved"/);
+  assert.match(extension, /allowedActions\.includes\("assist_form_filling"\)/);
+  assert.match(extension, /authorizationReference&&policy\.approvedAt/);
+  assert.doesNotMatch(extension, /host\.endsWith\("\.gov\.in"\)/);
+  assert.doesNotMatch(extension, /host\.endsWith\("\.nic\.in"\)/);
+  assert.match(extension, /accessStatus: "not_requested"/);
 });
 
 test("form assistant has no automatic submission or document upload code", () => {
@@ -46,14 +45,10 @@ test("extension popup translations have six-locale key parity and cover every HT
   for (const [, locale, block] of localeBlocks) assert.ok(block.includes(portalCaveats[locale]), `${locale} warning must explain that portal scripts may react to field changes`);
 });
 
-test("SSP identity input is session-only and excluded from the reusable profile import", () => {
+test("extension imports the expanded citizen profile but rejects identity and bank identifiers", () => {
   assert.match(extension, /"mobileNumber","emailAddress","addressLine1","addressLine2","villageOrTown","pincode"/);
   assert.match(extension, /"fatherOrGuardianName","motherName","socialCategory","landholdingAcres","institutionName","courseName","courseYear","rationCardCategory"/);
   assert.match(extension, /profile\.mobileNumber/);
   assert.match(extension, /profile\.pincode/);
-  assert.match(extension, /sessionValues=\{aadhaarNumber:isSspPage\?/);
-  assert.match(extension, /args:\[normalizedProfile,null,sessionValues\]/);
-  assert.doesNotMatch(extension, /"aadhaarNumber",/);
-  assert.match(popupHtml, /id="ssp-aadhaar"/);
-  assert.match(popupHtml, /not saved/);
+  assert.doesNotMatch(extension, /"aadhaarNumber"|"bankAccountNumber"|"ifscCode"/);
 });
