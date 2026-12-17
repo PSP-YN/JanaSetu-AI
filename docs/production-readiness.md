@@ -1,5 +1,3 @@
-> **Audit update — 24 November 2026:** The production-hardening and extension fixes are merged and deployed. Live liveness/readiness checks return HTTP 200 and the database is reachable. JanaSetu remains **not approved for general-public production launch** until the P1 privacy, identity, approved-scheme, legal authorization, backup and load-test gates in [the full audit](production-audit-2026-11-24.md) are closed.
-
 # JanaSetu AI — production readiness and release gate
 
 ## Public-use release update — 12 November 2026

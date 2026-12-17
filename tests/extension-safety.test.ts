@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const extension = readFileSync(new URL("../extension/popup.js", import.meta.url), "utf8");
 const popupHtml = readFileSync(new URL("../extension/popup.html", import.meta.url), "utf8");
+const extensionReadme = readFileSync(new URL("../extension/README.md", import.meta.url), "utf8");
 
 test("form assistant requires per-session citizen verification of an HTTPS government portal address", () => {
   assert.ok(extension.includes("getCitizenConfirmedPortalTab"));
@@ -15,6 +16,9 @@ test("form assistant requires per-session citizen verification of an HTTPS gover
   assert.doesNotMatch(extension, /PORTAL_ROUTE_POLICIES/);
   assert.match(popupHtml, /id="verify-portal"/);
   assert.match(popupHtml, /id="active-site"/);
+  assert.match(extensionReadme, /per-session address-confirmation checkbox/);
+  assert.match(extensionReadme, /not a department-authorized or certified scheme integration/i);
+  assert.doesNotMatch(extensionReadme, /blocks live portal filling until an exact route/i);
 });
 
 test("form assistant has no automatic submission or document upload code", () => {
@@ -46,14 +50,10 @@ test("extension popup translations have six-locale key parity and cover every HT
   for (const [, locale, block] of localeBlocks) assert.ok(block.includes(portalCaveats[locale]), `${locale} warning must explain that portal scripts may react to field changes`);
 });
 
-test("SSP identity input is session-only and excluded from the reusable profile import", () => {
+test("extension imports the expanded citizen profile but rejects identity and bank identifiers", () => {
   assert.match(extension, /"mobileNumber","emailAddress","addressLine1","addressLine2","villageOrTown","pincode"/);
   assert.match(extension, /"fatherOrGuardianName","motherName","socialCategory","landholdingAcres","institutionName","courseName","courseYear","rationCardCategory"/);
   assert.match(extension, /profile\.mobileNumber/);
   assert.match(extension, /profile\.pincode/);
-  assert.match(extension, /sessionValues=\{aadhaarNumber:isSspPage\?/);
-  assert.match(extension, /args:\[normalizedProfile,null,sessionValues\]/);
-  assert.doesNotMatch(extension, /"aadhaarNumber",/);
-  assert.match(popupHtml, /id="ssp-aadhaar"/);
-  assert.match(popupHtml, /not saved/);
+  assert.doesNotMatch(extension, /"aadhaarNumber"|"bankAccountNumber"|"ifscCode"/);
 });

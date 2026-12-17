@@ -16,25 +16,18 @@ JanaSetu is an independent, multilingual public-benefits discovery and applicati
 
 The public browser-local workflow now lets anyone prepare a local checklist for any of the 46 source-linked scheme references, review the source-linked document list and download an unencrypted checklist for offline use. The 4,693-row third-party dataset is opt-in because its 5 July 2026 snapshot is stale and machine-parsed. The 96 Karnataka budget records remain budget leads, not citizen-facing schemes. See [Public-use release notes](docs/public-use-release-2026-11-12.md) for the exact capability matrix and citizen workflow. This does not activate unapproved eligibility rules, server-persisted application cases, cloud uploads or government submissions.
 
-## Public website UI/UX update — 13 November 2026
-
-The public landing page now presents the current catalogue coverage explicitly, distinguishes preliminary rule prototypes from catalogue-only references and budget-derived leads, explains the citizen-control boundary, and discloses that official grievance registration/status tracking is not yet available. The trust-principles navigation target is live, the workspace call-to-action is clearer, and the footer uses aligned desktop columns with a responsive mobile stack, and regional-language landing pages wrap safely on narrow screens. See [Public website UI/UX update](docs/public-ui-ux-2026-11-13.md) for the change record and responsive/accessibility verification plan. These changes do not change scheme approval or government integration status.
-
 ## What the current release candidate does
 
 - Multilingual citizen experience: English, Hindi, Kannada, Tamil, Telugu and Malayalam.
 - Scheme discovery and source-linked guidance, with separate labels for deterministic rule prototypes, catalogue-only records and third-party discovery data.
-- Multilingual intake in English, Hindi, Kannada, Tamil, Telugu and Malayalam. Text extraction is local; voice input uses the browser speech-recognition service where supported and falls back to typing.
-- A visible local tool-dispatch trace: `search_scheme_catalog`, `evaluate_scheme_rules`, `build_document_checklist` and `prepare_form_filling`. The rule engine preserves unknown facts and shows preliminary match signals without turning pending rules into official eligibility decisions.
-- Per-scheme document checklists and a citizen-review prefill bundle. Checklist items remain citizen-to-verify; form values are not represented as a certified government form mapping.
+- Preliminary screening that treats unknown facts as unknown and directs citizens to official sources.
 - Local application preparation, document checklists and versioned local backup/restore.
 - Expanded citizen profile for contact, address, household, agriculture and education details; a separate, citizen-triggered profile-only JSON export supports the browser assistant. That export is plaintext, not an encrypted backup.
 - Signed-in application planner in the Applications & automation dashboard. It checks published scheme rules, identifies missing profile information and documents, and produces a plan without persisting the submitted profile.
-- Citizen-directed Browser Form Assistant: opens a government page after the citizen verifies the exact HTTPS URL, previews visible matching fields, and fills only fields the citizen individually approves. This is not a department-authorized API integration or a certified scheme-specific form adapter. It never uploads documents, bypasses protected checks or clicks Next, Apply, Save or Submit.
+- Browser Form Assistant: imports a citizen-confirmed profile export and previews selected fields. Live portal filling is blocked unless an exact route has independent review and department authorization; none of the four initial scheme routes is currently authorized. It never uploads documents or submits applications.
 - Authenticated Supabase account and private citizen-workspace foundation.
 - Client-side AES-256-GCM vault encryption and revision-aware sync API. Cloud sync is **fail-closed** until its exact consent policy has qualified privacy/legal approval and a citizen grants it.
-- Follow-up tracking: reminders are stored in the browser and survive reloads on that device. Cross-device reminder sync remains disabled until the reminder consent policy and an approved application case are available.
-- Scheme adapter registry and guarded automation queue. Current database records include four scheme integrations, all `not_requested`; no external government API integration or submission is enabled.
+- Scheme adapter registry and guarded automation queue. Current database records include four scheme integrations, all `not_requested`; no external government submission is enabled.
 
 ## What is intentionally not in this release
 
@@ -50,16 +43,14 @@ The current demo stores profile information, checklists and drafts in the browse
 
 ## Hackathon demo flow
 
-1. Open the citizen workspace and select Hindi or Kannada (or another supported language).
-2. Use the text box or the browser voice-input control with synthetic profile details only; review the extracted transcript and every suggested field.
-3. Run the benefit assessment and show the four executed tool calls in the trace.
-4. Inspect preliminary rule signals, matched/unknown checks and the independent-review disclaimer.
-5. Open the generated document checklist and verify the source link.
-6. Inspect the safe form-prefill bundle, then use the Browser Form Assistant on a test page to preview and individually approve safe fields.
-7. Show the explicit human-confirmation boundary: no OTP/CAPTCHA/e-KYC, upload, Apply or Submit action is automated.
-8. Add a follow-up reminder and show that it survives a browser reload on the same device.
+1. Open the citizen workspace and select a supported language.
+2. Use synthetic profile details only.
+3. Review extracted profile facts before saving.
+4. Run the preliminary scheme checklist and show the **Needs verification** status.
+5. Prepare a local draft and show **Not submitted**.
+6. Open the official source link without entering personal information.
 
-The demo demonstrates a working citizen-side workflow for the four rule-screened prototype schemes. Their rules remain pending independent review, so the workflow does not claim official eligibility. The other catalogue-only records are not eligibility-scored. Government authorization, official scheme approval and final submission are external dependencies, not software toggles.
+The demo demonstrates discovery, preliminary screening, evidence-gap identification and application preparation—not official approval or government submission.
 
 ## Development
 
@@ -105,16 +96,3 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md
 ## License
 
 MIT. No government affiliation or endorsement is implied.
-
-
-## Localized landing and voice-input hardening
-
-The regional landing-page header and browser voice-error handling were hardened on 13 November 2026. See [the implementation note](docs/localized-landing-and-voice-fix-2026-11-13.md) for the root cause, verification coverage and the remaining browser speech-service limitation.
-
-
-## On-device voice intake and portal autofill
-
-- Voice intake offers both a browser speech-service mode and an optional local multilingual Whisper mode. Local mode records in the browser, transcribes in a dedicated worker using WebGPU when an adapter is available and WebAssembly otherwise, and keeps the recording on-device. The first run downloads and caches the quantized model files; the transcript remains a citizen-reviewed draft.
-- Start browser autofill from Workspace > Applications & automation > Start portal autofill in four steps. Complete the profile, download the profile-only JSON after the plaintext warning, download the extension ZIP from the automation page, extract it, and load the extracted folder as an unpacked extension in Brave/Chrome, open a citizen-verified government portal, import the JSON, preview fields, and approve only the values you want filled.
-- The extension is generic visible-field assistance, not a government integration. For the exact Karnataka SSP page only, it can fill a one-session value typed in the extension popup into an explicitly labelled Aadhaar-number field after individual approval; the value is never stored in the profile/export/extension storage and is not identity verification. It never clicks Proceed, Verify, Next, Apply, Save or Submit or performs OTP, CAPTCHA, e-KYC, document upload or final submission.
-- See docs/voice-and-autofill-quickstart-2026-11-13.md for setup, privacy and verification details.
