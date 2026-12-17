@@ -1,20 +1,9 @@
-> **Audit update — 24 November 2026:** The production-hardening and extension fixes are merged and deployed. Live liveness/readiness checks return HTTP 200 and the database is reachable. JanaSetu remains **not approved for general-public production launch** until the P1 privacy, identity, approved-scheme, legal authorization, backup and load-test gates in [the full audit](production-audit-2026-11-24.md) are closed.
-
 # JanaSetu AI — production readiness and release gate
 
-## Public-use release update — 12 November 2026
-
-The current public release adds local checklist preparation for all 46 source-linked built-in scheme references, including the 42 catalogue-only references that previously had no preparation action. A citizen can create a browser-local draft, review source-derived document checklist items and official links, and download a plaintext checklist after an explicit warning. This is not an eligibility decision, persisted government application or submission.
-
-The 4,693-row SmartDuke snapshot is now optional in the discovery UI and excluded from default results because it is stale and machine-parsed. The source-health endpoint now reports the 46-reference curated register separately from the supplemental dataset. The overall monitor still reports attention while the supplemental snapshot is stale or its upstream search service is unavailable.
-
-The 96 Karnataka budget leads remain non-application research leads. The four deterministic rule prototypes remain pending independent approval. Server-persisted application preparation, cloud document upload/scanning, cross-device sync and government portal automation remain gated. Full workflow and user instructions: [public-use release notes](public-use-release-2026-11-12.md). The public-use branch passed 174 unit tests, 68 Playwright tests, the production build and `npm audit --audit-level=high` (0 vulnerabilities).
-
-
 **Assessment date:** 12 November 2026
-**Merged release:** PR #29 plus CI/action, Playwright, production dependency and release-documentation updates (#18, #19, #15, #30, #31).
+**Merged release:** PR #29 plus CI/action, Playwright, production dependency and release-documentation updates (#18, #19, #15, #30, #31, #32).
 **Application code baseline:** `d8928e8fc891a76f692cf4ba12e8d213d9d2b876` (PR #29 plus the verified dependency updates).
-**Latest release documentation:** PR #31; documentation-only updates are automatically deployed from protected `main`.
+**Latest release documentation:** PRs #31 and #32; documentation-only updates are automatically deployed from protected `main`.
 **Release state:** merged to protected main; refreshed production deployment READY; canonical-domain smoke and browser checks passed.
 
 ## Deployment state
@@ -24,9 +13,9 @@ The 96 Karnataka budget leads remain non-application research leads. The four de
 | Canonical production | https://jana-setu-ai.vercel.app | READY · canonical alias verified · current deployment ID and Git SHA are available in the Vercel project |
 | New-account preview | https://jana-setu-grubsq4ns-psp-adb0.vercel.app | READY · deployment dpl_w6L5tdjRaXcC8MwdaF6HLseXUcmu · preview bypass revoked |
 | New Vercel project | psp-adb0 / jana-setu-ai | Supabase URL and public anon key configured for production, preview and development |
-| GitHub source | https://github.com/PSP-YN/JanaSetu-AI | PRs #29, #15, #18, #19, #30 and #31 merged to protected `main` |
+| GitHub source | https://github.com/PSP-YN/JanaSetu-AI | PRs #29, #15, #18, #19, #30, #31 and #32 merged to protected `main` |
 
-PR #29 merged normally after all required CI and Vercel checks passed and all seven CodeRabbit review threads were resolved. Maintenance PRs #18, #19 and #15 also passed required checks and merged. Documentation PR #30 passed the required CI and new-account Vercel checks before merging; optional Octopus Review was not required by branch protection. No administrator merge override was used and branch protection was not disabled. The canonical domain serves the latest READY production deployment from protected `main`. The latest live smoke check returned HTTP 200 for 18 public routes/APIs; planner requests were blocked cross-origin (403) and without a signed-in session (401).
+PR #29 merged normally after all required CI and Vercel checks passed and all seven CodeRabbit review threads were resolved. Maintenance PRs #18, #19 and #15 also passed required checks and merged. Documentation PRs #30, #31 and #32 passed the required CI and new-account Vercel checks before merging; optional Octopus Review was not required by branch protection. No administrator merge override was used and branch protection was not disabled. The canonical domain serves the latest READY production deployment from protected `main`. The latest live smoke check returned HTTP 200 for 18 public routes/APIs; planner requests were blocked cross-origin (403) and without a signed-in session (401).
 
 ## Verification completed for the merged release
 
@@ -47,7 +36,7 @@ PR #29 merged normally after all required CI and Vercel checks passed and all se
 | Live browser smoke | 9 routes returned HTTP 200; Kannada profile/export and automation disclosures verified; zero console errors |
 | Supabase Auth readiness | Production `/api/ready` returned ready with database connectivity; local `.env.local` Auth health returned HTTP 200 |
 | Automation security boundary | Cross-origin POST blocked (403); same-origin unauthenticated planner blocked (401); no published schemes |
-| Latest live readiness gate | API ready and database reachable; `publishedSchemes: 0`, local `applicationPreparation: true`, `backendApplicationPreparation: false`, government portal automation disabled pending department authorization |
+| Latest live readiness gate | API ready and database reachable; `publishedSchemes: 0`, `applicationPreparation: false`, government portal automation disabled pending department authorization |
 
 These results verify the exercised code paths. They do not establish legal authorization, external portal compatibility, live scanner operation, two-device sync, independent penetration-test completion or high-load capacity.
 

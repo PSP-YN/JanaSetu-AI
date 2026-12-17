@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   return NextResponse.json({
     ok: true,
-    service: "janasetu-web",
-    status: "ok",
+    service: "janSetu-web",
+    status: "prototype",
     timestamp: new Date().toISOString()
-  }, { headers: { "Cache-Control": "no-store" } });
+  });
 }
